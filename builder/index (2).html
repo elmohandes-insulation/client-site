@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>برنامج المواقع — املا البيانات وهات موقع جاهز</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --navy:#0B2338; --navy-2:#123A5A; --gold:#E4A11B; --sand:#F7F3EA;
+    --line:#E2E8EE; --muted:#5C7186; --ink:#132A3D; --ok:#1FA855;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:0 0 40px;background:var(--sand);color:var(--ink);
+    font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;line-height:1.85;font-size:16px;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px}
+  header.top{
+    background:linear-gradient(160deg,#081B2C,#123A5A);color:#fff;padding:22px 0 26px;margin-bottom:18px;
+  }
+  header.top h1{margin:0;font-size:22px;font-weight:800}
+  header.top p{margin:6px 0 0;color:rgba(255,255,255,.78);font-size:14.5px}
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-bottom:14px;
+    box-shadow:0 2px 10px rgba(11,35,56,.05);
+  }
+  .card > h2{
+    margin:0 0 14px;font-size:17px;color:var(--navy);display:flex;align-items:center;gap:8px;
+  }
+  .card > h2 .num{
+    width:26px;height:26px;border-radius:8px;background:#FFF6E3;color:#8A5A00;
+    display:grid;place-items:center;font-size:13px;font-weight:800;flex:none;
+  }
+  .field{margin-bottom:12px}
+  .field:last-child{margin-bottom:0}
+  label{display:block;font-size:13.5px;font-weight:700;color:var(--navy);margin-bottom:5px}
+  label .opt{color:var(--muted);font-weight:600;font-size:12px}
+  input[type=text],input[type=email],input[type=url],textarea,select{
+    width:100%;font:inherit;font-size:15px;color:var(--ink);background:#FBFCFD;
+    border:1px solid var(--line);border-radius:11px;padding:11px 12px;
+  }
+  textarea{resize:vertical;min-height:70px}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);border-color:var(--gold);background:#fff}
+  .hint{color:var(--muted);font-size:12.5px;margin-top:5px;line-height:1.7}
+  .row{display:grid;gap:12px}
+  @media(min-width:560px){ .row.two{grid-template-columns:1fr 1fr} }
+  .swatches{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .swatch{width:38px;height:38px;border-radius:10px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+  .colors{display:grid;gap:12px}
+  @media(min-width:560px){ .colors{grid-template-columns:1fr 1fr} }
+  input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-radius:11px;background:#fff;padding:3px}
+  .item{
+    border:1px dashed #D6E0E8;border-radius:12px;padding:12px;margin-bottom:10px;background:#FCFDFE;
+  }
+  .item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .item-head strong{font-size:13.5px;color:var(--muted)}
+  .del{
+    border:1px solid #F0D5D5;background:#FFF4F4;color:#B42318;border-radius:9px;
+    padding:5px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
+  }
+  .add{
+    width:100%;border:1.5px dashed #C9D6E1;background:#fff;color:var(--navy);
+    border-radius:12px;padding:11px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;
+  }
+  .add:hover{border-color:var(--gold)}
+  .actions{display:grid;gap:10px;margin-top:4px}
+  @media(min-width:560px){ .actions{grid-template-columns:1fr 1fr} }
+  .btn{
+    border:0;border-radius:13px;padding:13px 18px;font:inherit;font-weight:800;font-size:15.5px;
+    cursor:pointer;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn-main{background:var(--gold);color:#0B2338;box-shadow:0 8px 18px rgba(228,161,27,.25)}
+  .btn-main:hover{background:#F0B037}
+  .btn-dark{background:var(--navy);color:#fff}
+  .btn-dark:hover{background:var(--navy-2)}
+  .btn-soft{background:#EEF3F7;color:var(--navy)}
+  .btn-soft:hover{background:#E2EAF1}
+  .out{
+    width:100%;min-height:220px;font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:12.5px;direction:ltr;text-align:left;background:#0E1D2B;color:#D6E4F0;
+    border-radius:12px;padding:14px;border:0;line-height:1.6;
+  }
+  .steps{counter-reset:s;list-style:none;margin:0;padding:0}
+  .steps li{
+    position:relative;padding-inline-start:34px;margin-bottom:14px;font-size:14.5px;
+  }
+  .steps li::before{
+    counter-increment:s;content:counter(s);
+    position:absolute;inset-inline-start:0;top:2px;width:24px;height:24px;border-radius:8px;
+    background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:800;
+  }
+  code{background:#F2F6F9;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px;direction:ltr;display:inline-block}
+  .en{direction:ltr;display:inline-block;font-weight:800;color:var(--navy)}
+  .pill{display:inline-block;background:#FFF6E3;color:#8A5A00;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700}
+  .preview{
+    background:linear-gradient(160deg,#081B2C,#123A5A);color:#fff;border-radius:14px;padding:16px;margin-top:6px;
+  }
+  .preview .pv-name{font-size:18px;font-weight:800}
+  .preview .pv-tag{font-size:13px;color:rgba(255,255,255,.75);margin-top:2px}
+  .preview .pv-phone{font-size:17px;font-weight:800;color:#fff;margin-top:10px;direction:ltr;text-align:right}
+  .preview .pv-btn{display:inline-block;background:#E4A11B;color:#0B2338;border-radius:10px;padding:8px 14px;font-weight:800;font-size:13.5px;margin-top:10px}
+  .toast{
+    position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:90%;
+    background:#0B2338;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;
+    opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:50;
+  }
+  .toast.show{opacity:1}
+  .warn{background:#FFF7E8;border:1px solid #F0DFC0;border-radius:12px;padding:12px;color:#7A4B00;font-size:13.5px;margin-top:10px;display:none}
+  .warn.show{display:block}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>برنامج المواقع</h1>
+    <p>املا بيانات العميل في الخانات اللي تحت، وفي الآخر هتطلعلك ملف بيانات جاهز ترفعه على جيت هاب — والموقع يتبني لوحده.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2><span class="num">١</span> اسم الموقع واسم العميل</h2>
+    <div class="row two">
+      <div class="field">
+        <label for="slug">اسم الملف بالإنجليزي <span class="opt">(هو نفسه لينك الموقع)</span></label>
+        <input id="slug" type="text" placeholder="nour" dir="ltr">
+        <p class="hint">حروف إنجليزي صغيرة وأرقام وشرطة بس. مثال: <code>nour</code> يبقى لينك الموقع <code>…/nour/</code></p>
+      </div>
+      <div class="field">
+        <label for="bizName">اسم الشركة بالعربي (مطلوب)</label>
+        <input id="bizName" type="text" placeholder="شركة نور للعوازل">
+      </div>
+    </div>
+    <div class="field">
+      <label for="tagline">جملة قصيرة تحت الاسم <span class="opt">(اختياري)</span></label>
+      <input id="tagline" type="text" placeholder="عزل مائي وحراري بالضمان">
+    </div>
+    <div class="field">
+      <label for="desc">وصف الشركة <span class="opt">(اختياري — بيظهر في جوجل وفي صفحة من نحن)</span></label>
+      <textarea id="desc" placeholder="متخصصون في توريد وتركيب جميع أنواع العزل…"></textarea>
+    </div>
+    <div class="field">
+      <label for="about">كلام صفحة «من نحن» <span class="opt">(فقرة في كل سطر)</span></label>
+      <textarea id="about" placeholder="إحنا شركة بدأت سنة…&#10;بنشتغل في…&#10;الشغل بيبدأ بمعاينة…"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">٢</span> أرقام التواصل</h2>
+    <div class="field">
+      <label for="phones">أرقام التليفون <span class="opt">(رقم في كل سطر — أول رقم هو اللي يظهر فوق)</span></label>
+      <textarea id="phones" placeholder="01099858642" dir="ltr" style="text-align:left"></textarea>
+    </div>
+    <div class="row two">
+      <div class="field">
+        <label for="whatsapp">رقم الواتساب <span class="opt">(لو فاضي بياخد أول رقم)</span></label>
+        <input id="whatsapp" type="text" placeholder="01099858642" dir="ltr" style="text-align:left">
+      </div>
+      <div class="field">
+        <label for="facebook">لينك صفحة الفيسبوك <span class="opt">(اختياري)</span></label>
+        <input id="facebook" type="url" placeholder="https://facebook.com/..." dir="ltr" style="text-align:left">
+      </div>
+    </div>
+    <div class="field">
+      <label for="address">العنوان <span class="opt">(اختياري — لو مش عايز العنوان يظهر سيبه فاضي)</span></label>
+      <input id="address" type="text" placeholder="الجيزة — شارع الهرم">
+    </div>
+    <div class="row two">
+      <div class="field">
+        <label for="areas">المحافظات اللي بتشتغل فيها <span class="opt">(بينهم فاصلة)</span></label>
+        <input id="areas" type="text" placeholder="القاهرة، الجيزة، الإسكندرية">
+      </div>
+      <div class="field">
+        <label for="mapQuery">مكان الخريطة <span class="opt">(اختياري)</span></label>
+        <input id="mapQuery" type="text" placeholder="الجيزة، مصر">
+      </div>
+    </div>
+    <div class="field">
+      <label for="hours">مواعيد الشغل <span class="opt">(اليوم | الوقت — سطر لكل موعد)</span></label>
+      <textarea id="hours" placeholder="السبت – الخميس | ٩ ص – ٧ م&#10;الجمعة | بالحجز المسبق"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">٣</span> ألوان الموقع</h2>
+    <div class="swatches" id="swatches"></div>
+    <div class="colors">
+      <div>
+        <label for="primary">اللون الغامق</label>
+        <input id="primary" type="color" value="#0B2338">
+      </div>
+      <div>
+        <label for="accent">لون التمييز (الأزرار)</label>
+        <input id="accent" type="color" value="#E4A11B">
+      </div>
+    </div>
+    <p class="hint">دوس على أي لون من اللي فوق أو اختار براحتك. الأبيض والأسود بيشتغلوا معاهم أوتوماتيك.</p>
+    <div class="preview">
+      <div class="pv-name" id="pvName">اسم الشركة</div>
+      <div class="pv-tag" id="pvTag">الجملة القصيرة تحت الاسم</div>
+      <div class="pv-phone" id="pvPhone" dir="ltr">01099858642</div>
+      <span class="pv-btn" id="pvBtn">اتصل بينا</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">٤</span> الخدمات</h2>
+    <p class="hint" style="margin-top:-6px;margin-bottom:12px">اكتب كل خدمة في سطر لوحدها. النقط تحت كل خدمة (اختياري) سطر لكل نقطة.</p>
+    <div id="servicesBox"></div>
+    <button class="add" type="button" id="addService">+ زوّد خدمة</button>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">٥</span> ليه العميل يختار الشركة</h2>
+    <div id="whyBox"></div>
+    <button class="add" type="button" id="addWhy">+ زوّد نقطة</button>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">٦</span> صور الشغل</h2>
+    <p class="hint" style="margin-top:-6px;margin-bottom:12px">
+      اكتب اسم ملف الصورة زي ما هو بالحرف (مثال: <code>work-1.jpg</code>)، وارفع الصور نفسها في نفس المجلد اللي فيه ملف البيانات.
+      لو مفيش صور، سيب الخانة فاضية وصفحة «أعمالنا» مش هتظهر.
+    </p>
+    <div id="galleryBox"></div>
+    <button class="add" type="button" id="addShot">+ زوّد صورة</button>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">٧</span> بيانات جوجل (اختياري)</h2>
+    <div class="field">
+      <label for="seoTitle">عنوان الصفحة في جوجل</label>
+      <input id="seoTitle" type="text" placeholder="شركة نور للعوازل | عزل مائي وحراري">
+    </div>
+    <div class="field">
+      <label for="seoDesc">الوصف في نتائج جوجل</label>
+      <textarea id="seoDesc" placeholder="شركة نور للعوازل — توريد وتركيب جميع أنواع العزل. اتصل: 01099858642."></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">٨</span> ملف البيانات جاهز</h2>
+    <p class="hint" style="margin-top:-6px">دوس «اعمل ملف البيانات» الأول، وبعدها انسخه أو نزّله.</p>
+    <div class="actions">
+      <button class="btn btn-main" type="button" id="genBtn">اعمل ملف البيانات</button>
+      <button class="btn btn-soft" type="button" id="demoBtn">املا مثال جاهز</button>
+    </div>
+    <div class="warn" id="warnBox"></div>
+    <div class="field" style="margin-top:14px">
+      <label for="out">ملف البيانات</label>
+      <textarea class="out" id="out" readonly placeholder="هيظهر هنا بعد ما تدوس «اعمل ملف البيانات»"></textarea>
+    </div>
+    <div class="actions">
+      <button class="btn btn-dark" type="button" id="copyBtn">انسخ البيانات</button>
+      <button class="btn btn-soft" type="button" id="downloadBtn">نزّل الملف</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">٩</span> تنشر الموقع إزاي؟ (خطوات بالعربي)</h2>
+    <ol class="steps">
+      <li>افتح مستودع المواقع على جيت هاب في المتصفح، ودوس على مجلد <code>clients</code>.</li>
+      <li>دوس <span class="en">Add file</span> (زوّد ملف) ← <span class="en">Create new file</span> (اعمل ملف جديد).</li>
+      <li>في خانة اسم الملف اكتب: <code id="stepName">nour.json</code> — يعني نفس الاسم اللي كتبته فوق وزوّد <code>.json</code>.</li>
+      <li>الصق البيانات اللي نسختها في المربع الكبير.</li>
+      <li>دوس الزرار الأخضر <span class="en">Commit changes</span> (احفظ التعديلات).</li>
+      <li>استنى دقيقة، وبعدها افتح لينك الموقع: <code id="stepUrl">…/nour/</code></li>
+    </ol>
+    <p class="hint">
+      الصور: دوس <span class="en">Add file</span> ← <span class="en">Upload files</span> (ارفع ملفات) وارفع صور الشغل في نفس مجلد <code>clients</code> بنفس الأسماء اللي كتبتها فوق.
+    </p>
+    <p class="hint">
+      لو الموقع مش ظهر بعد دقيقة: افتح تاب <span class="en">Actions</span> (الخطوات) وشوف آخر عملية — لو فيها علامة حمراء، افتح لينك الموقع نفسه وهتلاقي صفحة بتقول الغلطة فين بالعربي.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">١٠</span> نزّل الموقع كملف ZIP (للاستضافة عند العميل)</h2>
+    <p class="hint" style="margin-top:-6px">
+      ده بيعمل ملف مضغوط فيه الموقع كامل (الصفحات + الستايل + الصور) جاهز يترفع على
+      <span class="en">Cloudflare Pages</span> من غير جيت هاب خالص — العميل مش هيشوف أي حاجة تخصك.
+      لازم يكون الموقع اتنشر على جيت هاب الأول (خطوة ٩) عشان البرنامج يجيب منه الملفات.
+    </p>
+    <div class="field">
+      <label for="zipSlug">اسم الموقع اللي اتنشر <span class="opt">(نفس اسم ملف البيانات)</span></label>
+      <input id="zipSlug" type="text" dir="ltr" placeholder="nour">
+    </div>
+    <div class="field">
+      <label for="zipLink">لينك الموقع <span class="opt">(اختياري — لو الموقع على مستودع تاني)</span></label>
+      <input id="zipLink" type="text" dir="ltr" placeholder="https://username.github.io/repo/nour/">
+    </div>
+    <div class="actions">
+      <button class="btn btn-main" type="button" id="zipBtn">نزّل الموقع كملف ZIP</button>
+      <button class="btn btn-soft" type="button" id="zipUseSlug">استخدم اسم الملف اللي فوق</button>
+    </div>
+    <p class="hint" id="zipStatus"></p>
+    <div class="warn" id="zipWarn"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">١١</span> ترفع الموقع على Cloudflare Pages (مجاني)</h2>
+    <ol class="steps">
+      <li>نزّل ملف <code>ZIP</code> من الخطوة اللي فوق، وفك الضغط على التليفون (أي تطبيق ملفات بيفك الضغط).</li>
+      <li>افتح <span class="en">dash.cloudflare.com</span> واعمل حساب مجاني (إيميل وباسورد بس).</li>
+      <li>من القايمة: <span class="en">Workers &amp; Pages</span> ← <span class="en">Create</span> ← <span class="en">Pages</span> ← <span class="en">Upload assets</span>.</li>
+      <li>اكتب اسم للمشروع، وبعدها اختار الفولدر اللي فكيته (أو اسحب الفولدر) ← <span class="en">Deploy</span>.</li>
+      <li>هيطلعلك لينك زي <code>your-site.pages.dev</code> — ده لينك موقع العميل، ويقدر يربط عليه دومين باسمه بعدين.</li>
+    </ol>
+    <p class="hint">
+      مجاني بالكامل ومفيش حد أدنى للاستخدام. لو العميل عايز يغيّر صور بعد كده، إنت اللي تعيد الرفع
+      (الفولدر كله مرة واحدة) وتقولّه إن الرفع بقى نسخة جديدة.
+    </p>
+  </div>
+
+</div>
+
+<div class="toast" id="toast">تم</div>
+
+<script>
+(function () {
+  var ICONS = ["check","shield","drop","sun","tools","wrench","paint","megaphone","chart",
+               "phone","star","camera","code","truck","home","team","spark","cart"];
+  var PRESETS = [
+    { name: "كحلي وذهبي", primary: "#0B2338", accent: "#E4A11B" },
+    { name: "أخضر وغامق", primary: "#0F3D2E", accent: "#3FA86A" },
+    { name: "أزرق وبرتقالي", primary: "#123A5A", accent: "#F07A24" },
+    { name: "بنفسجي وذهبي", primary: "#2C2140", accent: "#D9A54B" },
+    { name: "أحمر غامق", primary: "#3B1220", accent: "#D1435B" }
+  ];
+
+  function $(id) { return document.getElementById(id); }
+  function esc(v) { return String(v == null ? "" : v); }
+  function lines(text) {
+    return esc(text).split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+
+  /* ---------- الألوان ---------- */
+  var sw = $("swatches");
+  PRESETS.forEach(function (p) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "swatch";
+    b.title = p.name;
+    b.style.background = "linear-gradient(135deg," + p.primary + " 55%," + p.accent + " 55%)";
+    b.addEventListener("click", function () {
+      $("primary").value = p.primary;
+      $("accent").value = p.accent;
+      paintPreview();
+    });
+    sw.appendChild(b);
+  });
+
+  function paintPreview() {
+    var p = $("primary").value, a = $("accent").value;
+    var box = document.querySelector(".preview");
+    box.style.background = "linear-gradient(160deg," + p + ",#123A5A)";
+    $("pvBtn").style.background = a;
+    $("pvName").textContent = $("bizName").value || "اسم الشركة";
+    $("pvTag").textContent = $("tagline").value || "الجملة القصيرة تحت الاسم";
+    var ph = lines($("phones").value)[0] || "01099858642";
+    $("pvPhone").textContent = ph;
+  }
+  ["primary","accent","bizName","tagline","phones"].forEach(function (id) {
+    $(id).addEventListener("input", paintPreview);
+  });
+
+  /* ---------- عناصر متكررة ---------- */
+  function field(labelText, inputEl, hint) {
+    var d = document.createElement("div");
+    d.className = "field";
+    var l = document.createElement("label");
+    l.textContent = labelText;
+    d.appendChild(l);
+    d.appendChild(inputEl);
+    if (hint) {
+      var h = document.createElement("p");
+      h.className = "hint";
+      h.textContent = hint;
+      d.appendChild(h);
+    }
+    return d;
+  }
+
+  function makeInput(placeholder, value, dir) {
+    var i = document.createElement("input");
+    i.type = "text";
+    i.placeholder = placeholder || "";
+    i.value = value || "";
+    if (dir) { i.dir = dir; i.style.textAlign = "left"; }
+    return i;
+  }
+
+  function makeArea(placeholder, value) {
+    var t = document.createElement("textarea");
+    t.placeholder = placeholder || "";
+    t.value = value || "";
+    return t;
+  }
+
+  function serviceRow(data) {
+    data = data || {};
+    var box = document.createElement("div");
+    box.className = "item";
+
+    var head = document.createElement("div");
+    head.className = "item-head";
+    var t = document.createElement("strong");
+    t.textContent = "خدمة";
+    var del = document.createElement("button");
+    del.type = "button";
+    del.className = "del";
+    del.textContent = "امسح";
+    del.addEventListener("click", function () { box.remove(); });
+    head.appendChild(t);
+    head.appendChild(del);
+    box.appendChild(head);
+
+    var sel = document.createElement("select");
+    ICONS.forEach(function (ic) {
+      var o = document.createElement("option");
+      o.value = ic;
+      o.textContent = ic;
+      if (ic === (data.icon || "check")) o.selected = true;
+      sel.appendChild(o);
+    });
+    box.appendChild(field("الأيقونة", sel));
+
+    var title = makeInput("اسم الخدمة", data.title);
+    title.className = "svc-title";
+    box.appendChild(field("اسم الخدمة", title));
+
+    var text = makeArea("وصف قصير للخدمة", data.text);
+    text.className = "svc-text";
+    text.style.minHeight = "58px";
+    box.appendChild(field("الوصف", text));
+
+    var points = makeArea("نقطة في كل سطر (اختياري)", (data.points || []).join("\n"));
+    points.className = "svc-points";
+    points.style.minHeight = "58px";
+    box.appendChild(field("نقط تحت الخدمة", points));
+
+    box.dataset.icon = sel.value;
+    sel.addEventListener("change", function () { box.dataset.icon = sel.value; });
+    $("servicesBox").appendChild(box);
+  }
+
+  function whyRow(data) {
+    data = data || {};
+    var box = document.createElement("div");
+    box.className = "item";
+    var head = document.createElement("div");
+    head.className = "item-head";
+    var t = document.createElement("strong");
+    t.textContent = "نقطة";
+    var del = document.createElement("button");
+    del.type = "button";
+    del.className = "del";
+    del.textContent = "امسح";
+    del.addEventListener("click", function () { box.remove(); });
+    head.appendChild(t); head.appendChild(del);
+    box.appendChild(head);
+    var title = makeInput("العنوان", data.title);
+    title.className = "why-title";
+    box.appendChild(field("العنوان", title));
+    var text = makeArea("سطر توضيحي", data.text);
+    text.className = "why-text";
+    text.style.minHeight = "52px";
+    box.appendChild(field("التوضيح", text));
+    $("whyBox").appendChild(box);
+  }
+
+  function shotRow(data) {
+    data = data || {};
+    var box = document.createElement("div");
+    box.className = "item";
+    var head = document.createElement("div");
+    head.className = "item-head";
+    var t = document.createElement("strong");
+    t.textContent = "صورة";
+    var del = document.createElement("button");
+    del.type = "button";
+    del.className = "del";
+    del.textContent = "امسح";
+    del.addEventListener("click", function () { box.remove(); });
+    head.appendChild(t); head.appendChild(del);
+    box.appendChild(head);
+    var file = makeInput("work-1.jpg", data.file, "ltr");
+    file.className = "shot-file";
+    box.appendChild(field("اسم ملف الصورة", file));
+    var alt = makeInput("وصف الصورة (اختياري)", data.alt);
+    alt.className = "shot-alt";
+    box.appendChild(field("وصف الصورة", alt));
+    $("galleryBox").appendChild(box);
+  }
+
+  $("addService").addEventListener("click", function () { serviceRow(); });
+  $("addWhy").addEventListener("click", function () { whyRow(); });
+  $("addShot").addEventListener("click", function () { shotRow(); });
+
+  /* ---------- المثال الجاهز ---------- */
+  $("demoBtn").addEventListener("click", function () {
+    $("slug").value = "nour";
+    $("bizName").value = "شركة نور للعوازل";
+    $("tagline").value = "عزل مائي وحراري — بالضمان والجودة";
+    $("desc").value = "متخصصون في توريد وتركيب جميع أنواع العزل الحراري والمائي والكيماوي للأسطح والحمامات والخزانات.";
+    $("about").value = "إحنا شركة متخصصة في العزل، بدأنا بمشاريع صغيرة وكبرنا مع كل عميل رجع لنا تاني.\nبنشتغل في الأسطح والحمامات والخزانات والأساسات.\nالشغل بيبدأ بمعاينة، وبعدها بنقول الشغل هيتعمل إزاي وكام يوم هياخد.";
+    $("phones").value = "01099858642";
+    $("whatsapp").value = "01099858642";
+    $("facebook").value = "";
+    $("address").value = "";
+    $("areas").value = "القاهرة، الجيزة";
+    $("mapQuery").value = "الجيزة، مصر";
+    $("hours").value = "السبت – الخميس | ٩ ص – ٧ م\nالجمعة | بالحجز المسبق";
+    $("primary").value = "#0B2338";
+    $("accent").value = "#E4A11B";
+    $("seoTitle").value = "شركة نور للعوازل | عزل مائي وحراري";
+    $("seoDesc").value = "شركة نور للعوازل — توريد وتركيب جميع أنواع العزل. اتصل: 01099858642.";
+    $("servicesBox").innerHTML = "";
+    serviceRow({ icon: "drop", title: "عزل مائي للأسطح", text: "طبقات عزل بتمنع تسريب المية.", points: ["تجهيز السطح", "اختبار مية بعد التنفيذ"] });
+    serviceRow({ icon: "sun", title: "عزل حراري", text: "بيقلل الحرارة جوه البيت صيفًا.", points: ["فوم أو بوليويثان"] });
+    serviceRow({ icon: "home", title: "عزل الحمامات", text: "عزل مائي تحت البلاط.", points: [] });
+    $("whyBox").innerHTML = "";
+    whyRow({ title: "معاينة قبل الشغل", text: "بنشوف المكان الأول." });
+    whyRow({ title: "خامات معتمدة", text: "مش أي حاجة رخيصة." });
+    whyRow({ title: "تنفيذ في الميعاد", text: "بنحدد الأيام قبل ما نبدأ." });
+    $("galleryBox").innerHTML = "";
+    shotRow({ file: "work-1.jpg", alt: "عزل سطح" });
+    shotRow({ file: "work-2.jpg", alt: "عزل حمام" });
+    paintPreview();
+    toast("المثال اتملا — دوس «اعمل ملف البيانات»");
+  });
+
+  /* ---------- بناء الملف ---------- */
+  function buildData() {
+    var phones = lines($("phones").value);
+    var slug = $("slug").value.trim().replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
+    var data = {
+      business: {
+        name: $("bizName").value.trim(),
+        short_name: "",
+        tagline: $("tagline").value.trim(),
+        description: $("desc").value.trim(),
+        footer_note: $("tagline").value.trim()
+      },
+      brand: { primary: $("primary").value, accent: $("accent").value },
+      contact: {
+        country_code: "20",
+        phones: phones,
+        whatsapp: $("whatsapp").value.trim() || (phones[0] || ""),
+        facebook: $("facebook").value.trim(),
+        email: "",
+        address: $("address").value.trim()
+      },
+      assets: {
+        logo: "",
+        hero: "",
+        og_image: "",
+        gallery: []
+      },
+      hero: {
+        kicker: $("tagline").value.trim(),
+        title: $("bizName").value.trim(),
+        highlight: "",
+        text: $("desc").value.trim(),
+        note: ""
+      },
+      about: { title: "مين إحنا", paragraphs: lines($("about").value) },
+      services: [],
+      why: [],
+      hours: [],
+      map: { query: $("mapQuery").value.trim() },
+      areas: $("areas").value.split(/[،,]/).map(function (s) { return s.trim(); }).filter(Boolean),
+      cta: { kicker: "تواصل معانا", title: "عايز تبدأ؟", text: "كلمنا وقوللنا محتاج إيه.", button: "كلمنا على واتساب" },
+      seo: { url: "", title: $("seoTitle").value.trim(), description: $("seoDesc").value.trim() }
+    };
+
+    Array.prototype.forEach.call($("servicesBox").children, function (box) {
+      var title = box.querySelector(".svc-title").value.trim();
+      if (!title) return;
+      data.services.push({
+        icon: box.dataset.icon || "check",
+        title: title,
+        text: box.querySelector(".svc-text").value.trim(),
+        points: lines(box.querySelector(".svc-points").value)
+      });
+    });
+
+    Array.prototype.forEach.call($("whyBox").children, function (box) {
+      var title = box.querySelector(".why-title").value.trim();
+      if (!title) return;
+      data.why.push({ title: title, text: box.querySelector(".why-text").value.trim() });
+    });
+
+    Array.prototype.forEach.call($("galleryBox").children, function (box) {
+      var file = box.querySelector(".shot-file").value.trim();
+      if (!file) return;
+      data.assets.gallery.push({ file: file, alt: box.querySelector(".shot-alt").value.trim() });
+    });
+
+    lines($("hours").value).forEach(function (row) {
+      var parts = row.split("|");
+      data.hours.push({ day: (parts[0] || "").trim(), time: (parts[1] || "").trim() });
+    });
+
+    if (!data.hero.highlight) delete data.hero.highlight;
+    return { slug: slug || "client", data: data };
+  }
+
+  function validate(data) {
+    var problems = [];
+    if (!data.business.name) problems.push("اسم الشركة فاضي — لازم يتكتب.");
+    if (!data.contact.phones.length) problems.push("مفيش رقم تليفون — الموقع هيطلع من غير أزرار اتصال.");
+    if (!data.services.length) problems.push("مفيش خدمات — صفحة الخدمات مش هتظهر.");
+    return problems;
+  }
+
+  $("genBtn").addEventListener("click", function () {
+    var built = buildData();
+    var problems = validate(built.data);
+    var warn = $("warnBox");
+    warn.innerHTML = "";
+    if (problems.length) {
+      warn.className = "warn show";
+      problems.forEach(function (p) {
+        var li = document.createElement("div");
+        li.textContent = "• " + p;
+        warn.appendChild(li);
+      });
+    } else {
+      warn.className = "warn";
+    }
+    $("out").value = JSON.stringify(built.data, null, 2);
+    $("stepName").textContent = built.slug + ".json";
+    $("stepUrl").textContent = "…/" + built.slug + "/";
+    toast("ملف البيانات جاهز");
+  });
+
+  $("copyBtn").addEventListener("click", function () {
+    var text = $("out").value;
+    if (!text) { toast("دوس «اعمل ملف البيانات» الأول"); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast("اتنسخ — الصقه في جيت هاب"); },
+        function () { $("out").select(); toast("اختار النص وانسخه"); });
+    } else {
+      $("out").select();
+      toast("اختار النص وانسخه");
+    }
+  });
+
+  $("downloadBtn").addEventListener("click", function () {
+    var text = $("out").value;
+    if (!text) { toast("دوس «اعمل ملف البيانات» الأول"); return; }
+    var built = buildData();
+    var blob = new Blob([text], { type: "application/json;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = built.slug + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    toast("الملف اتنزل");
+  });
+
+
+  /* ---------- ZIP: تنزيل الموقع كملف مضغوط ---------- */
+  var CRC_TABLE = (function () {
+    var table = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+
+  function crc32(bytes) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function utf8(text) { return new TextEncoder().encode(text); }
+
+  function makeZip(entries) {
+    var chunks = [];
+    var central = [];
+    var offset = 0;
+    var now = new Date();
+    var dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (Math.floor(now.getSeconds() / 2))) & 0xFFFF;
+    var dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+
+    entries.forEach(function (entry) {
+      var nameBytes = utf8(entry.name);
+      var data = entry.data;
+      var crc = crc32(data);
+
+      var local = new Uint8Array(30 + nameBytes.length);
+      var lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      local.set(nameBytes, 30);
+      chunks.push(local, data);
+
+      var cd = new Uint8Array(46 + nameBytes.length);
+      var cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cd.set(nameBytes, 46);
+      central.push(cd);
+
+      offset += local.length + data.length;
+    });
+
+    var centralSize = central.reduce(function (sum, c) { return sum + c.length; }, 0);
+    var end = new Uint8Array(22);
+    var ev = new DataView(end.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob(chunks.concat(central, [end]), { type: "application/zip" });
+  }
+
+  function normalizePath(value) {
+    return String(value || "").trim()
+      .replace(/^https?:\/\/[^/]+\//i, "")
+      .replace(/^\.\//, "")
+      .replace(/^\//, "");
+  }
+
+  function siteBase(slug, link) {
+    var raw = String(link || "").trim();
+    if (raw) {
+      if (!/^https?:\/\//i.test(raw)) raw = "https://" + raw;
+      return raw.replace(/\/?$/, "/");
+    }
+    slug = String(slug || "").trim().replace(/[^A-Za-z0-9_-]+/g, "-");
+    if (!slug) return "";
+    return new URL("../" + slug + "/", window.location.href).href;
+  }
+
+  function collectRefs(html) {
+    var found = [];
+    try {
+      var doc = new DOMParser().parseFromString(html, "text/html");
+      Array.prototype.forEach.call(
+        doc.querySelectorAll("link[href], script[src], img[src], source[src]"),
+        function (el) {
+          var v = el.getAttribute("href") || el.getAttribute("src");
+          if (!v) return;
+          if (/^(https?:|data:|mailto:|tel:|#)/i.test(v)) return;
+          found.push(normalizePath(v));
+        }
+      );
+    } catch (err) {}
+    return found;
+  }
+
+  async function fetchText(url) {
+    var res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(String(res.status));
+    return await res.text();
+  }
+
+  async function fetchBytes(url) {
+    var res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(String(res.status));
+    return new Uint8Array(await res.arrayBuffer());
+  }
+
+  async function buildSiteZip(slug, link, onStatus) {
+    onStatus = onStatus || function () {};
+    var base = siteBase(slug, link);
+    if (!base) throw new Error("اكتب اسم الموقع الأول");
+    onStatus("بجيب صفحات الموقع…");
+    var index = await fetchText(base + "index.html");
+    var entries = [{ name: "index.html", data: utf8(index) }];
+    var wanted = ["styles.css", "script.js"];
+    collectRefs(index).forEach(function (p) { wanted.push(p); });
+
+    var inner = ["about.html", "services.html", "work.html", "contact.html"];
+    for (var i = 0; i < inner.length; i++) {
+      try {
+        var html = await fetchText(base + inner[i]);
+        entries.push({ name: inner[i], data: utf8(html) });
+        collectRefs(html).forEach(function (p) { wanted.push(p); });
+      } catch (err) {}
+    }
+
+    var extras = ["sitemap.xml", "robots.txt"];
+    for (var e = 0; e < extras.length; e++) {
+      try { entries.push({ name: extras[e], data: utf8(await fetchText(base + extras[e])) }); } catch (err) {}
+    }
+
+    var seen = {};
+    var queue = wanted.slice();
+    while (queue.length) {
+      var path = normalizePath(queue.shift());
+      if (!path || seen[path]) continue;
+      seen[path] = true;
+      onStatus("بجيب " + path + "…");
+      var bytes;
+      try { bytes = await fetchBytes(base + path); } catch (err) { continue; }
+      entries.push({ name: path, data: bytes });
+      if (/\.css$/i.test(path)) {
+        var css = new TextDecoder("utf-8").decode(bytes);
+        var match, re = /url\(\s*['"]?([^'")]+)['"]?\s*\)/g;
+        while ((match = re.exec(css))) {
+          var ref = normalizePath(match[1]);
+          if (ref && !/^(data:|https?:)/i.test(ref) && !seen[ref]) queue.push(ref);
+        }
+      }
+    }
+
+    onStatus("بعمل الملف المضغوط…");
+    return { blob: makeZip(entries), count: entries.length };
+  }
+
+  function downloadBlob(blob, filename) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+
+  $("zipUseSlug").addEventListener("click", function () {
+    $("zipSlug").value = $("slug").value.trim();
+    toast("اتكتب اسم الملف");
+  });
+
+  $("zipBtn").addEventListener("click", async function () {
+    var slug = $("zipSlug").value.trim() || $("slug").value.trim();
+    var status = $("zipStatus");
+    var warn = $("zipWarn");
+    var btn = $("zipBtn");
+    warn.className = "warn";
+    warn.innerHTML = "";
+    if (!slug && !$("zipLink").value.trim()) {
+      warn.className = "warn show";
+      warn.textContent = "• اكتب اسم الموقع اللي اتنشر على جيت هاب (نفس اسم ملف البيانات).";
+      return;
+    }
+    btn.disabled = true;
+    status.textContent = "بجيب ملفات الموقع…";
+    try {
+      var result = await buildSiteZip(slug, $("zipLink").value, function (msg) { status.textContent = msg; });
+      var name = String(slug || "site").replace(/[^A-Za-z0-9_-]+/g, "-") + ".zip";
+      downloadBlob(result.blob, name);
+      status.textContent = "تم — الملف فيه " + result.count + " ملف. فك الضغط وارفعه على Cloudflare Pages.";
+      toast("الـ ZIP اتنزل");
+    } catch (err) {
+      warn.className = "warn show";
+      var line1 = document.createElement("div");
+      line1.textContent = "• مش لاقي الموقع على اللينك ده. اتأكد إنك حفظت ملف البيانات على جيت هاب واستنيت البناء يخلص (تاب Actions).";
+      var line2 = document.createElement("div");
+      line2.textContent = "• لو الموقع على مستودع تاني، حطّ لينكه في خانة «لينك الموقع».";
+      warn.appendChild(line1);
+      warn.appendChild(line2);
+      status.textContent = "التفاصيل: " + (err && err.message ? err.message : err);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  /* اختبار داخلي: .../builder/?ziptest=1&slug=nour */
+  if (/[?&]ziptest=1/.test(window.location.search)) {
+    var zipParams = new URLSearchParams(window.location.search);
+    buildSiteZip(zipParams.get("slug") || "el-mohandes-insulation", zipParams.get("link") || "", function () {})
+      .then(function (res) {
+        var reader = new FileReader();
+        reader.onload = function () {
+          var dump = document.createElement("div");
+          dump.id = "zipdump";
+          dump.style.display = "none";
+          dump.textContent = String(reader.result).split(",")[1] || "";
+          document.body.appendChild(dump);
+        };
+        reader.readAsDataURL(res.blob);
+      })
+      .catch(function (err) {
+        var dump = document.createElement("div");
+        dump.id = "zipdump";
+        dump.textContent = "ERR:" + (err && err.message ? err.message : err);
+        document.body.appendChild(dump);
+      });
+  }
+
+  var toastTimer;
+  function toast(message) {
+    var t = $("toast");
+    t.textContent = message;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+  }
+
+  /* ---------- البداية ---------- */
+  serviceRow();
+  whyRow();
+  paintPreview();
+
+  /* لينك المثال الجاهز: .../builder/?demo=1 */
+  if (/[?&]demo=1/.test(window.location.search)) {
+    $("demoBtn").click();
+    $("genBtn").click();
+  }
+})();
+</script>
+</body>
+</html>
